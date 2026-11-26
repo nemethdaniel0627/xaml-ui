@@ -1,3 +1,10 @@
 :host {
   position: relative;
 }
+
+//WinUI's focus visual: a 2px outer stroke around a 1px inner one, shown only for keyboard focus.
+@mixin focus-visual($offset: 1px) {
+  outline: 2px solid var(--FocusStrokeColorOuter);
+  outline-offset: $offset;
+  box-shadow: 0 0 0 $offset var(--FocusStrokeColorInner);
+}

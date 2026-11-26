@@ -12,7 +12,7 @@ import { ItemContainerComponent } from "../primitives/ItemContainer";
 @Component({
   selector: 'ComboBox',
   imports: [CommonModule, DropDownButtonComponent, FlyoutComponent, ListViewComponent, ItemContainerComponent],
-  template: `<DropDownButton [Height]="Height" [Width]="Width" [HorizontalContentAlignment]="HorizontalContentAlignment" [VerticalContentAlignment]="VerticalContentAlignment" [IsEnabled]="IsEnabled">
+  template: `<DropDownButton [IsTabStop]="false" [Height]="Height" [Width]="Width" [HorizontalContentAlignment]="HorizontalContentAlignment" [VerticalContentAlignment]="VerticalContentAlignment" [IsEnabled]="IsEnabled">
     <ItemContainer #container>${SelectorItemTemplate}<span *ngIf="SelectedIndex < 0" class="placeholder">{{ PlaceholderText }}</span></ItemContainer>
     <Flyout Placement="Cover" Padding="0" [Target]="target" (IsOpenChange)="onIsOpenChanged($event)">
       <ListView [ItemSource]="ItemSource" [(SelectedIndex)]="SelectedIndex" [HorizontalContentAlignment]="HorizontalContentAlignment" [VerticalContentAlignment]="VerticalContentAlignment"
@@ -39,6 +39,13 @@ export class ComboBoxComponent extends SelectorComponent implements AfterViewIni
   @HostListener('keydown', ['$event'])
   protected onKeyDown(event: KeyboardEvent) {
     if (!this.IsEnabled) return;
+
+    //The box is the tab stop, so it takes the keys that open the list on a WinUI combo box
+    if (!this._popup?.IsOpen && (event.key === 'Enter' || event.key === ' ' || (event.key === 'ArrowDown' && event.altKey))) {
+      this._popup?.Show();
+      event.preventDefault();
+      return;
+    }
 
     //Type-ahead has already applied its match to the selection, so both keys
     //just dismiss the open list.

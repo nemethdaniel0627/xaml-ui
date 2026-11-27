@@ -25,6 +25,19 @@ Abstract base class for collection controls (ListView, ListBox, GridView, ComboB
 | `SelectedValueChange` | `EventEmitter<any>` | Value changed |
 | `SelectedItemChange` | `EventEmitter<any>` | Item object changed |
 
+## Selection and Binding Updates
+
+- When `ItemSource` changes, the selection is kept if the new list has an item with the same value; otherwise it is cleared.
+- A list and a value changing in the same binding update keep the choice, in either order: a `SelectedValue` the current list lacks waits for the list. If the list still lacks it once the update is done, the selection is cleared.
+- Within such an update the change outputs are raised once, right after the update (a microtask), outside change detection, so a two-way binding may feed the new value back into the bindings that set the list. Other selection changes (a click, a value the list has) are raised at once.
+
+```html
+<!-- Picking a category sets category (new Rules list) and rule (its first rule) together; the rule box keeps it. -->
+<ComboBox [ItemSource]="categories" DisplayMemberPath="Name" SelectedValuePath="Id"
+          [SelectedValue]="category.Id" (SelectedValueChange)="onCategory($event)" />
+<ComboBox [ItemSource]="category.Rules" [(SelectedValue)]="rule" DisplayMemberPath="Name" SelectedValuePath="Id" />
+```
+
 ## Inherited Properties
 
 From [FrameworkElement](../FrameworkElement.md): `Width`, `Height`, `Margin`, `Padding`, etc.

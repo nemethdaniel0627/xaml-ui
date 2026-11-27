@@ -6,7 +6,11 @@ Scrollable list with single selection, item templates, and enter/leave animation
 
 ## Own Properties
 
-None beyond [ListViewBase](ListViewBase.md). ListView adds a ScrollViewer and StackPanel internally.
+| Input | Type | Default | Description |
+|---|---|---|---|
+| `IsItemTransitionEnabled` | `boolean` | `true` | Whether rows fade in and out as they are added and removed |
+
+Otherwise as [ListViewBase](ListViewBase.md). ListView adds a ScrollViewer and StackPanel internally.
 
 ## Inherited Properties
 
@@ -18,7 +22,7 @@ None beyond [ListViewBase](ListViewBase.md). ListView adds a ScrollViewer and St
 ## Features
 
 - Built-in ScrollViewer for vertical scrolling
-- Items animate in/out (500ms fade/slide)
+- Items animate in/out (500ms fade/slide), unless `IsItemTransitionEnabled` is off. Turn it off for a list that changes while it is not shown, such as a ComboBox's: the queued fades would otherwise keep its old rows
 - Selected item gets `.selected` CSS class with accent highlight
 - Click on item selects it, unless `SelectionMode` is `'None'`
 

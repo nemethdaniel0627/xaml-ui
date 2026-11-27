@@ -44,6 +44,7 @@ import {
   TextBlockComponent,
   TextBoxComponent,
   ToggleButtonComponent,
+  ToggleSwitchComponent,
   ToggleMenuFlyoutItemComponent,
   XamlRootComponent,
   ToolTipServiceModule
@@ -74,7 +75,7 @@ export class KeyValuePair {
 
 @Component({
   selector: 'app-root',
-  imports: [XamlRootComponent, StackPanelComponent, ButtonComponent, FlyoutComponent, ScrollViewerComponent, SliderComponent, TextBoxComponent, TextBlockComponent, ListViewComponent, ComboBoxComponent, MenuFlyoutComponent, MenuFlyoutItemComponent, ContextFlyoutDirective, AppBarButtonComponent, CommandBarComponent, NumberBoxComponent, GridModule, RepeatButtonComponent, ColorPickerComponent, ColorSpectrumComponent, RadioButtonGroupComponent, FlyoutComponent, ContextFlyoutDirective, RadioToggleButtonComponent, ToggleButtonComponent, ToggleMenuFlyoutItemComponent, ItemFlyoutDirective, FontIconComponent, ProgressBarComponent, ProgressRingComponent, GridViewComponent, PersonPictureComponent, EllipseComponent, CheckBoxComponent, RadioButtonComponent, HyperlinkButtonComponent, ImageComponent, BorderComponent, SeparatorComponent, DropDownButtonComponent, SplitButtonComponent, ToolTipServiceModule],
+  imports: [XamlRootComponent, StackPanelComponent, ButtonComponent, FlyoutComponent, ScrollViewerComponent, SliderComponent, TextBoxComponent, TextBlockComponent, ListViewComponent, ComboBoxComponent, MenuFlyoutComponent, MenuFlyoutItemComponent, ContextFlyoutDirective, AppBarButtonComponent, CommandBarComponent, NumberBoxComponent, GridModule, RepeatButtonComponent, ColorPickerComponent, ColorSpectrumComponent, RadioButtonGroupComponent, FlyoutComponent, ContextFlyoutDirective, RadioToggleButtonComponent, ToggleButtonComponent, ToggleSwitchComponent, ToggleMenuFlyoutItemComponent, ItemFlyoutDirective, FontIconComponent, ProgressBarComponent, ProgressRingComponent, GridViewComponent, PersonPictureComponent, EllipseComponent, CheckBoxComponent, RadioButtonComponent, HyperlinkButtonComponent, ImageComponent, BorderComponent, SeparatorComponent, DropDownButtonComponent, SplitButtonComponent, ToolTipServiceModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -90,12 +91,33 @@ export class AppComponent {
     new KeyValuePair('C', 'Cecília')
   ];
 
+  protected Choice: boolean | null = false;
+  protected Named = false;
+  protected Switched = false;
+
+  private readonly _rulesByCategory: { [id: string]: { Id: string, Label: string }[] } = {
+    fires: [{ Id: 'no-fire', Label: 'No fire' }, { Id: 'observed', Label: 'Observed fire only' }],
+    movement: [{ Id: 'no-entry', Label: 'No entry' }, { Id: 'escort', Label: 'Escorted only' }]
+  };
+
+  protected Categories = [{ Id: 'fires', Label: 'Fires' }, { Id: 'movement', Label: 'Movement' }];
+  protected Category = 'fires';
+  protected Rules = this._rulesByCategory['fires'];
+  protected Rule: string | null = 'observed';
+
   constructor(private _viewContainerRef: ViewContainerRef) {
 
   }
 
   onValueChange(value: any) {
     console.log(value);
+  }
+
+  //The list and the value change together, as in a form whose choice narrows the next one
+  onCategoryChange(id: string) {
+    this.Category = id;
+    this.Rules = this._rulesByCategory[id];
+    this.Rule = this.Rules[0].Id;
   }
 
   onClick() {

@@ -8,3 +8,14 @@
   outline-offset: $offset;
   box-shadow: 0 0 0 $offset var(--FocusStrokeColorInner);
 }
+
+//Keeps a native input focusable and in the accessibility tree while the control draws its own look
+@mixin hidden-native-input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}

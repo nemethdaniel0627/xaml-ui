@@ -91,6 +91,8 @@ export class AppComponent {
     new KeyValuePair('C', 'Cecília')
   ];
 
+  protected SplitState = 'Nothing clicked yet.';
+
   protected Choice: boolean | null = false;
   protected Named = false;
   protected Switched = false;
@@ -122,6 +124,16 @@ export class AppComponent {
 
   onClick() {
     console.log('click');
+  }
+
+  onSplitClick() {
+    this.SplitState = 'The proposal was approved.';
+  }
+
+  //The arrow gives the element to open a menu at, with or without a flyout inside the button
+  onDropDownClick(arrow: HTMLElement) {
+    let rect = arrow.getBoundingClientRect();
+    this.SplitState = `The arrow was clicked, a menu would open at ${Math.round(rect.left)}, ${Math.round(rect.bottom)}.`;
   }
 
   onColorSelected(value: Color) {

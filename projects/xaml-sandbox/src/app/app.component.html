@@ -44,6 +44,10 @@
         </MenuFlyout>
       </SplitButton>
       
+      <SplitButton DropDownLabel="Choose another role" (Click)="onSplitClick()"
+        (DropDownClick)="onDropDownClick($any($event.currentTarget))">Objective?</SplitButton>
+      <TextBlock [Text]="SplitState" />
+
       <ProgressBar />
       <ProgressBar [Value]="0.3"/>
       <ProgressBar [Value]="0.7" />

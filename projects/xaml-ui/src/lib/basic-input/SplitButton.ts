@@ -12,16 +12,24 @@ import { VerticalAlignment, HorizontalAlignment } from "../Common";
   template: `<Grid [Height]="Height" [Width]="Width" [MinWidth]="MinWidth" [MinHeight]="MinHeight" ColumnDefinitions="1fr auto">
     <Button [Padding]="Padding" CornerRadius="4px 0 0 4px" [IsEnabled]="IsEnabled" (Click)="onButtonClick()" [ngClass]="buttonClass"
             [HorizontalContentAlignment]="HorizontalContentAlignment" [VerticalContentAlignment]="VerticalContentAlignment"><ng-content/></Button>
-    <DropDownButton CornerRadius="0 4px 4px 0" (Click)="onDropDownClick()" [IsEnabled]="IsEnabled"/>
+    <DropDownButton CornerRadius="0 4px 4px 0" (Click)="onDropDownClick($event)" [IsEnabled]="IsEnabled" [attr.aria-label]="DropDownLabel"/>
   </Grid>`,
   imports: [CommonModule, ButtonComponent, DropDownButtonComponent, GridModule]
 })
+/** A button with two parts: the main part raises `Click`, the arrow opens the flyout inside it and raises `DropDownClick`. */
 export class SplitButtonComponent extends FrameworkElementComponent {
   @Input() IsEnabled: boolean = true;
   @Input() HorizontalContentAlignment: HorizontalAlignment = 'Center';
   @Input() VerticalContentAlignment: VerticalAlignment = 'Center';
 
+  /** The accessible name of the arrow part. */
+  @Input() DropDownLabel = 'More options';
+
+  /** The main part was clicked. */
   @Output() Click = new EventEmitter();
+
+  /** The arrow was clicked; the event's `currentTarget` is the arrow, to open a menu at. */
+  @Output() DropDownClick = new EventEmitter<Event>();
 
   @ContentChild('xaml-flyout')
   private _popup?: FlyoutBaseComponent;
@@ -36,9 +44,10 @@ export class SplitButtonComponent extends FrameworkElementComponent {
     this.Click.emit();
   }
 
-  protected onDropDownClick() {
-    if (!this._popup || !this.IsEnabled) return;
+  protected onDropDownClick(event: Event) {
+    if (!this.IsEnabled) return;
 
-    this._popup.IsOpen = true;
+    if (this._popup) this._popup.IsOpen = true;
+    this.DropDownClick.emit(event);
   }
 }

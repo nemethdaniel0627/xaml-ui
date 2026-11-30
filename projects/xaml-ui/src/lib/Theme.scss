@@ -9,6 +9,14 @@
   --ButtonHorizontalPadding:                  var(--XamlUiOverrideButtonHorizontalPadding,                  11px);
   --ButtonPadding:                            var(--XamlUiOverrideButtonPadding,                            var(--ButtonVerticalPadding) var(--ButtonHorizontalPadding));
 
+  --MenuFlyoutMinWidth:                       var(--XamlUiOverrideMenuFlyoutMinWidth,                       254px);
+  --MenuFlyoutItemVerticalPadding:            var(--XamlUiOverrideMenuFlyoutItemVerticalPadding,            3px);
+  --MenuFlyoutItemIconPaddingLeft:            var(--XamlUiOverrideMenuFlyoutItemIconPaddingLeft,            6px);
+  --MenuFlyoutItemTextPaddingRight:           var(--XamlUiOverrideMenuFlyoutItemTextPaddingRight,           0);
+
+  --ToolTipPadding:                           var(--XamlUiOverrideToolTipPadding,                           5px 8px);
+  --ToolTipFontSize:                          var(--XamlUiOverrideToolTipFontSize,                          var(--SystemFontSize));
+
   --SystemFontSize:                           var(--XamlUiOverrideSystemFontSize,                           10pt);
   --SystemFontFamily:                         var(--XamlUiOverrideSystemFontFamily,                         'Segoe UI', Arial, sans-serif);
   --SymbolFontSize:                           var(--XamlUiOverrideSymbolFontSize,                           10pt);

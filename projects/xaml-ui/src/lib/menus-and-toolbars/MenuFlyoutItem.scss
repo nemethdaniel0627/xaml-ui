@@ -16,9 +16,9 @@
 
 .icon {
   display: table-cell;
-  padding-left: 6px;
-  padding-top: 3px;
-  padding-bottom: 3px;
+  padding-left: var(--MenuFlyoutItemIconPaddingLeft);
+  padding-top: var(--MenuFlyoutItemVerticalPadding);
+  padding-bottom: var(--MenuFlyoutItemVerticalPadding);
 
   border-radius: var(--ControlCornerRadius) 0 0 var(--ControlCornerRadius);
   font-family: var(--SymbolFontFamily);
@@ -35,16 +35,17 @@
 
 .text {
   display: table-cell;
-  padding-top: 3px;
-  padding-bottom: 3px;
+  padding-top: var(--MenuFlyoutItemVerticalPadding);
+  padding-bottom: var(--MenuFlyoutItemVerticalPadding);
+  padding-right: var(--MenuFlyoutItemTextPaddingRight);
   white-space: nowrap;
 }
 
 .submenu-indicator {
   display: table-cell;
   padding-right: 6px;
-  padding-top: 3px;
-  padding-bottom: 3px;
+  padding-top: var(--MenuFlyoutItemVerticalPadding);
+  padding-bottom: var(--MenuFlyoutItemVerticalPadding);
   
   border-radius: 0 var(--ControlCornerRadius) var(--ControlCornerRadius) 0;
 

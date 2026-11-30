@@ -126,6 +126,12 @@ The source of truth for the token list and default values is [_Theme.scss](../pr
 | `--ControlCornerRadius` | `4px` | Default border radius |
 | `--OverlayCornerRadius` | `8px` | Flyout / dialog corner radius |
 | `--SystemFontSize` | `10pt` | Base font size |
+| `--MenuFlyoutMinWidth` | `254px` | [MenuFlyout](controls/menus-and-toolbars/MenuFlyout.md) presenter width |
+| `--MenuFlyoutItemVerticalPadding` | `3px` | MenuFlyoutItem row padding, above and below |
+| `--MenuFlyoutItemIconPaddingLeft` | `6px` | Space left of a MenuFlyoutItem's icon |
+| `--MenuFlyoutItemTextPaddingRight` | `0` | Space right of a MenuFlyoutItem's text |
+| `--ToolTipPadding` | `5px 8px` | [ToolTip](controls/status-and-info/ToolTipService.md) padding |
+| `--ToolTipFontSize` | `var(--SystemFontSize)` | ToolTip font size, inherited by its content |
 | `--SystemFontFamily` | `'Segoe UI', Arial, sans-serif` | Default font |
 | `--SymbolFontFamily` | `'Segoe Fluent Icons', 'Segoe MDL2 Assets'` | Icon font |
 | `--AcrylicBlur` | `blur(12px)` | Acrylic backdrop blur |

@@ -2,7 +2,7 @@
   display: grid;
   user-select: none;
   
-  padding: 5px 8px;
+  padding: var(--ToolTipPadding);
   max-width: 320px;
 
   border: 1px solid var(--SurfaceStrokeColorFlyout);
@@ -14,7 +14,9 @@
 
   color: var(--TextFillColorPrimary);
   font-family: var(--SystemFontFamily);
-  font-size: var(--SystemFontSize);
+  font-size: var(--ToolTipFontSize);
+  //Resolved here: the inner root redeclares the tokens, so reading this one there would be circular
+  --ToolTipFontSizeResolved: var(--ToolTipFontSize);
 
   opacity: 0;
   transition: opacity var(--ControlFastAnimationDuration) ease-out;
@@ -29,5 +31,8 @@
     background: transparent;
     overflow: visible;
     pointer-events: none;
+
+    //Custom properties cross the root's `all: initial`, so its content follows the tip's font size
+    --XamlUiOverrideSystemFontSize: var(--ToolTipFontSizeResolved);
   }
 }

@@ -142,6 +142,10 @@
           <TextBlock [Text]="item" />
         </ng-template>
       </GridView>
+      <ListView Width="220px" MaxHeight="150px" [ItemSource]="TestCollection" DisplayMemberPath="Value" SelectedValuePath="Key"
+        [IsItemClickEnabled]="true" [(SelectedValue)]="Who" (ItemClick)="WhoClick = 'row ' + $event" />
+      <TextBlock Text="Chosen: {{ Who }}, clicked {{ WhoClick }}" />
+      <ListBox Width="220px" [ItemSource]="TestCollection" DisplayMemberPath="Value" SelectedValuePath="Key" [(SelectedValue)]="Who" />
       <CheckBox>Hello World!</CheckBox>
       <CheckBox [(IsChecked)]="Choice">Checked: {{ Choice === null ? 'indeterminate' : Choice }}</CheckBox>
       <Button (Click)="Choice = null">Set the box above indeterminate</Button>

@@ -14,6 +14,10 @@ None beyond [Selector](../primitives/Selector.md).
 - Outputs: `SelectedIndexChange`, `SelectedValueChange`, `SelectedItemChange`
 - From [FrameworkElement](../FrameworkElement.md): `Width`, `Height`, `Margin`, `Padding`, etc.
 
+## Features
+
+- The list has the `listbox` role, its rows the `option` role with `aria-selected`, so a screen reader reads it as a list of choices
+
 ## When to Use
 
 Use ListBox when you manage scrolling yourself (e.g. inside a ScrollViewer) or when the list content is short enough to not need scrolling. Use [ListView](ListView.md) for the common case with built-in scrolling.

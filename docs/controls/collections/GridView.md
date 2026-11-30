@@ -18,6 +18,10 @@ Grid-based collection display with single selection and animations. Extends [Lis
 - Outputs: `SelectedIndexChange`, `SelectedValueChange`, `SelectedItemChange`
 - From [FrameworkElement](../FrameworkElement.md): `Width`, `Height`, `MaxHeight`, `Margin`, `Padding`, etc.
 
+## Features
+
+- The list has the `listbox` role, its rows the `option` role with `aria-selected`, so a screen reader reads it as a list of choices
+
 ## Example
 
 ```html

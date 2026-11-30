@@ -25,6 +25,7 @@ Otherwise as [ListViewBase](ListViewBase.md). ListView adds a ScrollViewer and S
 - Items animate in/out (500ms fade/slide), unless `IsItemTransitionEnabled` is off. Turn it off for a list that changes while it is not shown, such as a ComboBox's: the queued fades would otherwise keep its old rows
 - Selected item gets `.selected` CSS class with accent highlight
 - Click on item selects it, unless `SelectionMode` is `'None'`
+- The list has the `listbox` role, its rows the `option` role with `aria-selected`, so a screen reader reads it as a list of choices
 
 ## Examples
 

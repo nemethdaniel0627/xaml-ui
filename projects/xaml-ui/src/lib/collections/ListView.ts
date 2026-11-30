@@ -7,7 +7,7 @@ import { StackPanelComponent } from "../layout/StackPanel";
 import { animate, keyframes, style, transition, trigger } from "@angular/animations";
 import { ItemContainerComponent } from "../primitives/ItemContainer";
 
-const ListViewItemAttributes = `class="item" [ngClass]="{'selected': index == SelectedIndex}" (click)="onItemClick($event, index, item)" [id]="'xaml-selector-'+_id+'-item-'+index"`;
+const ListViewItemAttributes = `class="item" [ngClass]="{'selected': index == SelectedIndex}" (click)="onItemClick($event, index, item)" role="option" [attr.aria-selected]="index == SelectedIndex" [id]="'xaml-selector-'+_id+'-item-'+index"`;
 
 const ListViewItemContent = `<div class="item-selector"></div>
         <div class="item-content" [ngStyle]="{'align-content': alignContent, 'justify-content': justifyContent}">${SelectorItemTemplate}</div>`;
@@ -45,7 +45,8 @@ const ListViewItemContent = `<div class="item-selector"></div>
       )]),
     ])
   ],
-  styleUrl: 'ListView.scss'
+  styleUrl: 'ListView.scss',
+  host: { 'role': 'listbox' }
 })
 export class ListViewComponent extends ListViewBaseComponent {
   /**

@@ -1,6 +1,7 @@
 import { ConnectedPosition, FlexibleConnectedPositionStrategyOrigin, Overlay, OverlayConfig, OverlayRef, OverlaySizeConfig } from "@angular/cdk/overlay";
 import { TemplatePortal } from "@angular/cdk/portal";
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, HostBinding, Input, OnDestroy, Output, Renderer2, TemplateRef, ViewChild, ViewContainerRef, inject } from "@angular/core";
+import { Subscription } from "rxjs";
 import { FlyoutPresenter, FlyoutPresenterAnimation } from "./FlyoutPresenter";
 import { resume_after, FlyoutPlacementMode } from "../Common";
 import { XamlRootComponent } from "../XamlRoot";
@@ -21,6 +22,7 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
   @Input() HasBackdrop = true;
 
   private _backdropContextMenuSubscription?: () => void;
+  private _keydownSubscription?: Subscription;
 
   private _isOpen = false;
   get IsOpen() {
@@ -41,7 +43,10 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
   @Output() IsOpenChange = new EventEmitter<boolean>();
 
   private _overlayRef?: OverlayRef;
+  private _focusOrigin?: HTMLElement | null;
   protected isVisible = false;
+
+  private static readonly _viewportMargin = 4;
 
   private updatePlacement() {
     if (!this._overlayRef) return;
@@ -50,9 +55,11 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
     let positionStrategy = this._overlay
       .position()
       .flexibleConnectedTo(target)
-      .withPositions([this.positioning])
+      .withPositions(FlyoutBaseComponent.getPositionCandidates(this.Placement))
       .withGrowAfterOpen(true)
-      .withFlexibleDimensions(true)
+      //Not narrowed to fit: it opens on another side instead, as in WinUI
+      .withFlexibleDimensions(false)
+      .withViewportMargin(FlyoutBaseComponent._viewportMargin)
       .withPush(true);
 
     this._overlayRef.updatePositionStrategy(positionStrategy);
@@ -62,6 +69,8 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
   }
 
   private async showOverlay() {
+    this._focusOrigin = document.activeElement as HTMLElement | null;
+
     //Create overlay
     let config = new OverlayConfig({
       hasBackdrop: this.HasBackdrop,
@@ -69,8 +78,9 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
       scrollStrategy: this._overlay.scrollStrategies.reposition(),
       backdropClass: 'xaml-flyout-overlay-backdrop'
     });
-    this._overlayRef = this._overlay.create(config);
-    this.OnOverlay(this._overlayRef);
+    let overlayRef = this._overlay.create(config);
+    this._overlayRef = overlayRef;
+    this.OnOverlay(overlayRef);
 
     //Configure overlay placement
     this.updatePlacement();
@@ -81,17 +91,29 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
       this._viewContainerRef
     );
 
-    this._overlayRef.attach(templatePortal);
+    overlayRef.attach(templatePortal);
 
     //Ensure backdrop event handling
-    this._overlayRef.backdropClick().subscribe(() => this.Hide());
-    if (this.HasBackdrop) this._backdropContextMenuSubscription = this._renderer.listen(this._overlayRef.backdropElement, 'contextmenu', p => { p.preventDefault(); this.Hide(); });
+    overlayRef.backdropClick().subscribe(() => this.Hide());
+    if (this.HasBackdrop) this._backdropContextMenuSubscription = this._renderer.listen(overlayRef.backdropElement, 'contextmenu', p => { p.preventDefault(); this.Hide(); });
+
+    //Esc closes the topmost flyout: the CDK hands each key press to the last opened overlay that listens for them
+    this._keydownSubscription = overlayRef.keydownEvents().subscribe(event => this.onOverlayKeyDown(event));
 
     //Make content visible - after next layout
     await resume_after(0);
+    if (this._overlayRef !== overlayRef) return;
 
     this.isVisible = true;
     this._changeDetector.markForCheck();
+    this.OnOpened(overlayRef, this._focusOrigin);
+  }
+
+  private onOverlayKeyDown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    event.preventDefault();
+    this.Hide();
   }
 
   private async hideOverlay() {
@@ -103,16 +125,39 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
       this._backdropContextMenuSubscription();
       this._backdropContextMenuSubscription = undefined;
     }
+    this._keydownSubscription?.unsubscribe();
+    this._keydownSubscription = undefined;
 
     //Dispose overlay after hidden
     const overlayRef = this._overlayRef;
     if (!overlayRef) return;
     
     this._overlayRef = undefined;
+
+    //While it fades out the pointer goes through it, so the next click reaches the page and is not lost on it
+    overlayRef.hostElement.style.pointerEvents = 'none';
+    overlayRef.overlayElement.style.pointerEvents = 'none';
+    if (overlayRef.backdropElement) overlayRef.backdropElement.style.pointerEvents = 'none';
+
+    this.restoreFocus(overlayRef);
+    this.OnClosing(overlayRef);
+
     await resume_after(FlyoutPresenter.TransitionDuration);
 
     overlayRef.detach();
     overlayRef.dispose();
+  }
+
+  //The flyout gives the focus back to where it was when it opened, if the focus is in the flyout or lost
+  private restoreFocus(overlayRef: OverlayRef) {
+    let origin = this._focusOrigin;
+    this._focusOrigin = undefined;
+    if (!origin || origin === document.body || !origin.isConnected) return;
+
+    let focused = document.activeElement;
+    if (focused && focused !== document.body && !overlayRef.overlayElement.contains(focused)) return;
+
+    origin.focus({ preventScroll: true });
   }
 
   private _target: FlexibleConnectedPositionStrategyOrigin | null = null;
@@ -139,9 +184,30 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
     return 'Default';
   }
 
-  private get positioning(): ConnectedPosition {
+  //The placement asked for, then the opposite side, then the sides across
+  private static getPositionCandidates(placement: FlyoutPlacementMode): ConnectedPosition[] {
+    let order: FlyoutPlacementMode[];
+    switch (placement) {
+      case 'Top': order = ['Top', 'Bottom', 'Left', 'Right']; break;
+      case 'TopEdgeAlignedLeft': order = ['TopEdgeAlignedLeft', 'BottomEdgeAlignedLeft', 'TopEdgeAlignedRight', 'BottomEdgeAlignedRight']; break;
+      case 'TopEdgeAlignedRight': order = ['TopEdgeAlignedRight', 'BottomEdgeAlignedRight', 'TopEdgeAlignedLeft', 'BottomEdgeAlignedLeft']; break;
+      case 'Bottom': order = ['Bottom', 'Top', 'Left', 'Right']; break;
+      case 'BottomEdgeAlignedLeft': order = ['BottomEdgeAlignedLeft', 'TopEdgeAlignedLeft', 'BottomEdgeAlignedRight', 'TopEdgeAlignedRight']; break;
+      case 'BottomEdgeAlignedRight': order = ['BottomEdgeAlignedRight', 'TopEdgeAlignedRight', 'BottomEdgeAlignedLeft', 'TopEdgeAlignedLeft']; break;
+      case 'Left': order = ['Left', 'Right', 'Top', 'Bottom']; break;
+      case 'LeftEdgeAlignedTop': order = ['LeftEdgeAlignedTop', 'RightEdgeAlignedTop', 'LeftEdgeAlignedBottom', 'RightEdgeAlignedBottom']; break;
+      case 'LeftEdgeAlignedBottom': order = ['LeftEdgeAlignedBottom', 'RightEdgeAlignedBottom', 'LeftEdgeAlignedTop', 'RightEdgeAlignedTop']; break;
+      case 'Right': order = ['Right', 'Left', 'Top', 'Bottom']; break;
+      case 'RightEdgeAlignedTop': order = ['RightEdgeAlignedTop', 'LeftEdgeAlignedTop', 'RightEdgeAlignedBottom', 'LeftEdgeAlignedBottom']; break;
+      case 'RightEdgeAlignedBottom': order = ['RightEdgeAlignedBottom', 'LeftEdgeAlignedBottom', 'RightEdgeAlignedTop', 'LeftEdgeAlignedTop']; break;
+      default: order = [placement]; break;
+    }
+    return order.map(p => FlyoutBaseComponent.getPosition(p));
+  }
 
-    switch (this.Placement) {
+  private static getPosition(placement: FlyoutPlacementMode): ConnectedPosition {
+
+    switch (placement) {
       case "Top":
         return {
           originX: 'center', originY: 'top',
@@ -228,6 +294,28 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
 
   protected OnOverlay(overlay: OverlayRef) {
 
+  }
+
+  /**
+   * The flyout has faded in. It takes the focus on its presenter, so its keys reach it and Tab goes on into its
+   * content. `focusOrigin` had the focus when it opened.
+   */
+  protected OnOpened(overlay: OverlayRef, focusOrigin: HTMLElement | null | undefined) {
+    let presenter = this.GetPresenter(overlay);
+    if (!presenter || presenter.contains(document.activeElement)) return;
+
+    presenter.tabIndex = -1;
+    presenter.focus({ preventScroll: true });
+  }
+
+  /** The flyout has started to fade out: it is no longer open, and takes no input. */
+  protected OnClosing(overlay: OverlayRef) {
+
+  }
+
+  /** The presenter element of the open flyout. */
+  protected GetPresenter(overlay: OverlayRef) {
+    return overlay.overlayElement.querySelector<HTMLElement>('FlyoutPresenter');
   }
 
   Show() {

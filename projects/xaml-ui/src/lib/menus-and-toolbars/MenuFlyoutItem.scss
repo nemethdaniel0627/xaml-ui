@@ -2,8 +2,10 @@
 
 :host {
   display: table-row;
+  outline: none;
 
-  &:hover:not(.disabled)>* {
+  &:hover:not(.disabled)>*,
+  &:focus-visible:not(.disabled)>* {
     background-color: var(--SubtleFillColorSecondary);
   }
 

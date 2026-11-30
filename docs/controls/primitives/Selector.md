@@ -10,8 +10,8 @@ Abstract base class for collection controls (ListView, ListBox, GridView, ComboB
 |---|---|---|---|
 | `ItemSource` | `any[]` | — | Array of data items |
 | `SelectedIndex` | `number` | `-1` | Index of selected item |
-| `SelectedValue` | `any` | — | Selected value (matched via SelectedValuePath) |
-| `SelectedItem` | `any` | — | Selected item object reference |
+| `SelectedValue` | `any` | — | Selected value (matched via SelectedValuePath, with `==`) |
+| `SelectedItem` | `any` | — | Selected item, matched by reference (`indexOf`) |
 | `DisplayMemberPath` | `string` | — | Property name to display as text |
 | `SelectedValuePath` | `string` | — | Property name to use as the value for selection |
 | `IsEnabled` | `boolean` | `true` | Enabled state |
@@ -24,6 +24,10 @@ Abstract base class for collection controls (ListView, ListBox, GridView, ComboB
 | `SelectedIndexChange` | `EventEmitter<number>` | Index changed |
 | `SelectedValueChange` | `EventEmitter<any>` | Value changed |
 | `SelectedItemChange` | `EventEmitter<any>` | Item object changed |
+
+| Method | Description |
+|---|---|
+| `GetElement(index)` | The row element at `index`, or `null` |
 
 ## Selection and Binding Updates
 

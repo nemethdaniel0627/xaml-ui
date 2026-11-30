@@ -114,7 +114,7 @@ export abstract class SelectorComponent extends FrameworkElementComponent {
   }
   @Input() set SelectedItem(value: any) {
     if (this.ItemSource === undefined) return;
-    this.SelectedIndex = this.ItemSource.findIndex(value);
+    this.SelectedIndex = this.ItemSource.indexOf(value);
   }
   @Output() SelectedItemChange = new EventEmitter<any>();
 

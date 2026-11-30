@@ -4,7 +4,7 @@ import { CheckBoxComponent } from "./CheckBox";
 @Component({
   selector: 'ToggleSwitch',
   template: `<label class="container">
-    <input #input type="checkbox" [checked]="IsChecked === true" (change)="onChange()" [disabled]="!IsEnabled">
+    <input #input type="checkbox" role="switch" [checked]="IsChecked === true" (change)="onChange()" [disabled]="!IsEnabled">
     <div class="slider">
       <div class="thumb"></div>
     </div>

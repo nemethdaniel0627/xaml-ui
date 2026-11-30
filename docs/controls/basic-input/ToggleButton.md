@@ -22,7 +22,9 @@ Button with a checked/unchecked toggle state. Extends [Button](Button.md).
 
 ## Behavior
 
-When checked, the button gets the `.checked` CSS class which applies the accent highlight style (same as `AccentButtonStyle`).
+When checked, the button gets the `.checked` CSS class which applies the accent highlight style (same as `AccentButtonStyle`). A click (or **Enter** / **Space**) toggles `IsChecked` and emits `IsCheckedChange` after `Click`.
+
+It is a custom-element button (see [Button](Button.md#keyboard-and-accessibility)): a tab stop with `role="button"` and the focus visual, and `aria-pressed` reflects `IsChecked`.
 
 ## Example
 

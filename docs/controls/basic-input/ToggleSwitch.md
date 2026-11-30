@@ -14,6 +14,10 @@ None beyond CheckBox. Same API, different visual appearance.
 - From [Panel](../layout/Panel.md): `Background`, `CornerRadius`, `BorderThickness`, `BorderBrush`
 - From [FrameworkElement](../FrameworkElement.md): `Width`, `Height`, `Margin`, `Padding`, etc.
 
+## Keyboard and Accessibility
+
+The native checkbox input is kept reachable as in [CheckBox](CheckBox.md#behavior), with `role="switch"`: it takes the focus, the content is its name, and **Space** toggles it. Keyboard focus shows WinUI's focus visual. A switch with no content needs `AutomationProperties-Name`; an `aria-label` on the element itself does not name the input.
+
 ## Example
 
 ```html

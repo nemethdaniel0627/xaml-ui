@@ -105,5 +105,6 @@ Complete index of all xaml-ui controls, organized by category.
 
 | Control | Description |
 |---|---|
-| [ProgressBar](status-and-info/ProgressBar.md) | Horizontal progress indicator. Also documents ProgressRing. |
+| [ProgressBar](status-and-info/ProgressBar.md) | Horizontal progress indicator with a track. |
+| [ProgressRing](status-and-info/ProgressRing.md) | Circular progress indicator with a track ring. |
 | [ToolTipService](status-and-info/ToolTipService.md) | Directive for adding native tooltips to any element. |

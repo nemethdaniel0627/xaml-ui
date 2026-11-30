@@ -9,11 +9,11 @@
     stroke-dashoffset: 0;
     transform-origin: center;
   }
-  
+
   @keyframes progress-ring-spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
-  } 
+  }
 }
 
 .progress-ring-svg {

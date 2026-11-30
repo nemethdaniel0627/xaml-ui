@@ -2,12 +2,25 @@ import { Component, Input, HostBinding } from "@angular/core";
 import { FrameworkElementComponent } from "../FrameworkElement";
 import { CommonModule } from "@angular/common";
 
+/**
+ * Shows that an operation is running (`IsIndeterminate`: a spinning arc), or how far it has got: an arc, over a
+ * track ring where a `Background` asks for one. Its size follows `Width` and `Height` (40px by default). It has the
+ * `progressbar` role, with its range and value while determinate.
+ */
 @Component({
   selector: 'ProgressRing',
   standalone: true,
   imports: [CommonModule],
   template: `
-    <svg class="progress-ring-svg" [attr.viewBox]="'0 0 ' + _size + ' ' + _size" [style.width]="Width" [style.height]="Height">
+    <svg class="progress-ring-svg" [attr.viewBox]="'0 0 ' + _size + ' ' + _size" [style.width]="Width" [style.height]="Height" aria-hidden="true">
+      <circle *ngIf="Background && !IsIndeterminate" class="progress-ring-track"
+        [attr.cx]="_size/2"
+        [attr.cy]="_size/2"
+        [attr.r]="_radius"
+        fill="none"
+        [style.stroke]="Background"
+        [attr.stroke-width]="_strokeWidth"
+      />
       <circle class="progress-ring-indicator" 
         [attr.cx]="_size/2" 
         [attr.cy]="_size/2" 
@@ -19,7 +32,8 @@ import { CommonModule } from "@angular/common";
       />
     </svg>
   `,
-  styleUrls: ['ProgressRing.scss']
+  styleUrls: ['ProgressRing.scss'],
+  host: { 'role': 'progressbar' }
 })
 export class ProgressRingComponent extends FrameworkElementComponent {
   @Input() Minimum: number = 0;
@@ -27,9 +41,32 @@ export class ProgressRingComponent extends FrameworkElementComponent {
   @Input() Value: number = 0;
   @Input() IsIndeterminate: boolean = false;
 
+  /** The colour of the track ring under the arc; without one the arc shows alone, as in WinUI. */
+  @Input() Background?: string;
+
   @HostBinding('class.indeterminate')
   get indeterminateClass() {
     return this.IsIndeterminate;
+  }
+
+  @HostBinding('attr.aria-valuemin')
+  protected get ariaValueMin() {
+    return this.IsIndeterminate ? null : this.Minimum;
+  }
+
+  @HostBinding('attr.aria-valuemax')
+  protected get ariaValueMax() {
+    return this.IsIndeterminate ? null : this.Maximum;
+  }
+
+  @HostBinding('attr.aria-valuenow')
+  protected get ariaValueNow() {
+    return this.IsIndeterminate ? null : Math.min(Math.max(this.Value, this.Minimum), this.Maximum);
+  }
+
+  @HostBinding('attr.aria-busy')
+  protected get ariaBusy() {
+    return this.IsIndeterminate ? 'true' : null;
   }
 
   protected readonly _size = 40;
@@ -44,7 +81,8 @@ export class ProgressRingComponent extends FrameworkElementComponent {
   }
 
   get dashOffset() {
-    let progress = (this.Value - this.Minimum) / (this.Maximum - this.Minimum);
+    let range = this.Maximum - this.Minimum;
+    let progress = range > 0 ? Math.min(Math.max((this.Value - this.Minimum) / range, 0), 1) : 0;
     return this._circumference * (1 - progress);
   }
 } 

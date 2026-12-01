@@ -63,6 +63,7 @@ The source of truth for the token list and default values is [_Theme.scss](../pr
 |---|---|---|---|
 | `--TextFillColorPrimary` | `#FFFFFF` | `#000000E4` | Primary text |
 | `--TextFillColorSecondary` | `#FFFFFFC5` | `#0000009E` | Secondary / muted text |
+| `--TextFillColorTertiary` | `#FFFFFF8B` | `#00000072` | Tertiary text: captions, hints, counts |
 | `--TextFillColorDisabled` | `#FFFFFF5D` | `#0000005C` | Disabled text |
 | `--TextOnAccentFillColorPrimary` | `#000000` | `#FFFFFF` | Text on accent background |
 | `--TextOnAccentFillColorSecondary` | `#00000080` | `#FFFFFFB3` | Secondary text on accent |
@@ -120,7 +121,7 @@ The source of truth for the token list and default values is [_Theme.scss](../pr
 
 ### Status colours
 
-The statuses of an [InfoBadge](controls/status-and-info/InfoBadge.md), by WinUI's names.
+The statuses of an [InfoBadge](controls/status-and-info/InfoBadge.md), by WinUI's names. The `…Background` ones are the quiet fills behind a whole status area, not the badge.
 
 | Variable | Dark | Light |
 |---|---|---|
@@ -129,6 +130,19 @@ The statuses of an [InfoBadge](controls/status-and-info/InfoBadge.md), by WinUI'
 | `--SystemFillColorCaution` | `#FCE100FF` | `#9D5D00FF` |
 | `--SystemFillColorCritical` | `#FF99A4FF` | `#C42B1CFF` |
 | `--SystemFillColorSolidNeutral` | `#9D9D9DFF` | `#8A8A8AFF` |
+| `--SystemFillColorAttentionBackground` | `#FFFFFF08` | `#F6F6F680` |
+| `--SystemFillColorSuccessBackground` | `#393D1BFF` | `#DFF6DDFF` |
+| `--SystemFillColorCautionBackground` | `#433519FF` | `#FFF4CEFF` |
+| `--SystemFillColorCriticalBackground` | `#442726FF` | `#FDE7E9FF` |
+
+### Surfaces and cards
+
+| Variable | Dark | Light |
+|---|---|---|
+| `--SolidBackgroundFillColorBase` | `#202020FF` | `#F3F3F3FF` |
+| `--SolidBackgroundFillColorSecondary` | `#1C1C1CFF` | `#EEEEEEFF` |
+| `--CardBackgroundFillColorDefault` | `#FFFFFF0D` | `#FFFFFFB3` |
+| `--CardStrokeColorDefault` | `#0000001A` | `#0000000F` |
 
 ### Invariant tokens (same in light and dark)
 

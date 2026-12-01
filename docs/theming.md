@@ -118,6 +118,18 @@ The source of truth for the token list and default values is [_Theme.scss](../pr
 | `--SystemControlHighlightListAccentMedium` | `#0078D4CC` | `#0078D499` |
 | `--SystemControlHighlightListAccentHigh` | `#0078D4E6` | `#0078D4B3` |
 
+### Status colours
+
+The statuses of an [InfoBadge](controls/status-and-info/InfoBadge.md), by WinUI's names.
+
+| Variable | Dark | Light |
+|---|---|---|
+| `--SystemFillColorAttention` | `#60CDFFFF` | `#005FB7FF` |
+| `--SystemFillColorSuccess` | `#6CCB5FFF` | `#0F7B0FFF` |
+| `--SystemFillColorCaution` | `#FCE100FF` | `#9D5D00FF` |
+| `--SystemFillColorCritical` | `#FF99A4FF` | `#C42B1CFF` |
+| `--SystemFillColorSolidNeutral` | `#9D9D9DFF` | `#8A8A8AFF` |
+
 ### Invariant tokens (same in light and dark)
 
 | Variable | Value | Description |

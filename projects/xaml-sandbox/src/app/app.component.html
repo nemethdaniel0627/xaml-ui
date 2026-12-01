@@ -58,6 +58,13 @@
       <ProgressRing [Value]="0.7" />
       <ProgressRing [Value]="1" />
       <ProgressRing [IsIndeterminate]="true" />
+      <StackPanel Orientation="Horizontal" Spacing="8px" Margin="6px" VerticalAlignment="Center">
+        <InfoBadge [Value]="3" aria-label="3 unread" />
+        <InfoBadge class="CriticalValueInfoBadgeStyle" [Value]="12" />
+        <InfoBadge class="CautionIconInfoBadgeStyle" />
+        <InfoBadge class="SuccessDotInfoBadgeStyle" />
+        <InfoBadge class="InformationalDotInfoBadgeStyle" />
+      </StackPanel>
       <ProgressRing [Minimum]="50" [Maximum]="150" [Value]="100" />
       <RadioButtonGroup (ValueChange)="onValueChange($event)">
         <RadioToggleButton>A</RadioToggleButton>

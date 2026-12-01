@@ -73,6 +73,7 @@ export * from './lib/status-and-info/ToolTip';
 export * from './lib/status-and-info/ToolTipService';
 export * from './lib/status-and-info/ProgressBar';
 export * from './lib/status-and-info/ProgressRing';
+export * from './lib/status-and-info/InfoBadge';
 
 //Text
 export * from './lib/text/NumberBox';

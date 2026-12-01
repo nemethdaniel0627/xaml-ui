@@ -3,7 +3,7 @@ import { TemplatePortal } from "@angular/cdk/portal";
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, HostBinding, Input, OnDestroy, Output, Renderer2, TemplateRef, ViewChild, ViewContainerRef, inject } from "@angular/core";
 import { Subscription } from "rxjs";
 import { FlyoutPresenter, FlyoutPresenterAnimation } from "./FlyoutPresenter";
-import { resume_after, FlyoutPlacementMode } from "../Common";
+import { resume_after, FlyoutPlacementMode, FlyoutShowMode } from "../Common";
 import { XamlRootComponent } from "../XamlRoot";
 
 export const PopupTemplate = `<ng-template #template><XamlRoot><FlyoutPresenter #presenter [IsVisible]="isVisible" [TransitionAnimation]="transitionAnimation" [Padding]="Padding"><ng-content/></FlyoutPresenter></XamlRoot></ng-template>`;
@@ -20,6 +20,9 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
 
   @Input() Padding?: string;
   @Input() HasBackdrop = true;
+
+  //A transient flyout shows beside its owner without taking over: the focus and the keys stay with the owner
+  @Input() ShowMode: FlyoutShowMode = 'Standard';
 
   private _backdropContextMenuSubscription?: () => void;
   private _keydownSubscription?: Subscription;
@@ -98,7 +101,9 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
     if (this.HasBackdrop) this._backdropContextMenuSubscription = this._renderer.listen(overlayRef.backdropElement, 'contextmenu', p => { p.preventDefault(); this.Hide(); });
 
     //Esc closes the topmost flyout: the CDK hands each key press to the last opened overlay that listens for them
-    this._keydownSubscription = overlayRef.keydownEvents().subscribe(event => this.onOverlayKeyDown(event));
+    if (this.ShowMode === 'Standard') {
+      this._keydownSubscription = overlayRef.keydownEvents().subscribe(event => this.onOverlayKeyDown(event));
+    }
 
     //Make content visible - after next layout
     await resume_after(0);
@@ -148,10 +153,11 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
     overlayRef.dispose();
   }
 
-  //The flyout gives the focus back to where it was when it opened, if the focus is in the flyout or lost
+  //A standard flyout gives the focus back to where it was when it opened, if the focus is in the flyout or lost
   private restoreFocus(overlayRef: OverlayRef) {
     let origin = this._focusOrigin;
     this._focusOrigin = undefined;
+    if (this.ShowMode !== 'Standard') return;
     if (!origin || origin === document.body || !origin.isConnected) return;
 
     let focused = document.activeElement;
@@ -297,10 +303,12 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
   }
 
   /**
-   * The flyout has faded in. It takes the focus on its presenter, so its keys reach it and Tab goes on into its
-   * content. `focusOrigin` had the focus when it opened.
+   * The flyout has faded in. A standard flyout takes the focus: on its presenter, so its keys reach it and Tab goes
+   * on into its content. `focusOrigin` had the focus when it opened.
    */
   protected OnOpened(overlay: OverlayRef, focusOrigin: HTMLElement | null | undefined) {
+    if (this.ShowMode !== 'Standard') return;
+
     let presenter = this.GetPresenter(overlay);
     if (!presenter || presenter.contains(document.activeElement)) return;
 

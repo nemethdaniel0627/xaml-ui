@@ -11,6 +11,7 @@ Lightweight popup anchored to its parent element. Uses Angular CDK Overlay for p
 | `Placement` | `FlyoutPlacementMode` | `'Top'` | Position relative to anchor |
 | `Padding` | `string` | — | Internal padding |
 | `HasBackdrop` | `boolean` | `true` | Whether clicking outside closes the flyout |
+| `ShowMode` | `'Standard' \| 'Transient'` | `'Standard'` | A standard flyout takes the focus and answers Esc; a transient one shows beside its owner and leaves the focus and the keys with it (the spin buttons of a [NumberBox](../text/NumberBox.md)) |
 | `IsOpen` | `boolean` | — | Open state |
 | `Target` | `FlexibleConnectedPositionStrategyOrigin` | — | Custom anchor element |
 
